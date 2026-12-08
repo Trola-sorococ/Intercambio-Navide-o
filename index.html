@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ruleta Intercambio Navideño</title>
+    <title>Ruleta Intercambio Navideño 2026</title>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
     <style>
         :root {
@@ -58,8 +58,8 @@
 
         .wheel-container {
             position: relative;
-            width: 450px;
-            height: 450px;
+            width: 460px;
+            height: 460px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -89,7 +89,7 @@
         .side-card {
             background: #ffffff;
             color: #333;
-            width: 340px;
+            width: 350px;
             padding: 22px;
             border-radius: 16px;
             box-shadow: 0 12px 30px rgba(0,0,0,0.45);
@@ -174,7 +174,7 @@
         }
 
         .result-box .picked-name {
-            font-size: 1.6rem;
+            font-size: 1.55rem;
             font-weight: bold;
             color: var(--verde);
             margin: 6px 0;
@@ -236,33 +236,33 @@
         }
 
         @media (max-width: 850px) {
-            .wheel-container { width: 330px; height: 330px; }
-            canvas { width: 330px; height: 330px; }
+            .wheel-container { width: 340px; height: 340px; }
+            canvas { width: 340px; height: 340px; }
         }
     </style>
 </head>
 <body>
 
     <div class="header">
-        <h1>🎄 Sorteo Intercambio Navideño</h1>
+        <h1>🎄 Sorteo Intercambio Navideño 2026</h1>
         <p>Presupuesto: Q50.00 a Q75.00 máximo • Envío directo y secreto</p>
     </div>
 
     <div class="main-layout">
         <div class="wheel-container">
             <div class="pointer"></div>
-            <canvas id="wheelCanvas" width="450" height="450"></canvas>
+            <canvas id="wheelCanvas" width="460" height="460"></canvas>
         </div>
 
         <div class="side-card">
             <h3>🎅 Panel del Sorteo</h3>
 
             <div class="mode-switch">
-                <button id="btnModeTest" class="active" onclick="setMode('test')">🧪 Modo Prueba</button>
-                <button id="btnModeReal" onclick="setMode('real')">🎁 Lista Oficial (12)</button>
+                <button id="btnModeReal" class="active" onclick="setMode('real')">🎁 Lista Oficial (14)</button>
+                <button id="btnModeTest" onclick="setMode('test')">🧪 Modo Prueba</button>
             </div>
 
-            <div class="progress-info" id="progressInfo">Faltan 2 por sortear</div>
+            <div class="progress-info" id="progressInfo">Faltan 14 de 14 por sortear</div>
 
             <button class="btn-spin" id="btnSpin" onclick="spinWheel()">🎡 Girar Ruleta</button>
 
@@ -284,40 +284,43 @@
     </div>
 
     <script>
-        // Claves de EmailJS ya configuradas
+        // Claves de EmailJS configuradas
         const EMAILJS_PUBLIC_KEY  = "a80SQ38cz5h6OA9Lv";
         const EMAILJS_SERVICE_ID  = "service_25ah3va";
         const EMAILJS_TEMPLATE_ID = "template_rhihav2";
 
         emailjs.init(EMAILJS_PUBLIC_KEY);
 
-        // Ruta automática hacia perritonavidad.jpg en la misma carpeta del proyecto
-        const basePath = window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1);
-        const IMAGE_URL = basePath + "perritonavidad.jpg";
+        // URL directa de GitHub Pages para que la foto cargue siempre
+        const IMAGE_URL = "https://trola-sorococ.github.io/Intercambio-Navide-o/perritonavidad.jpg";
 
-        // Lista de prueba (Superman y Iron Man con tu correo)
+        // Lista de prueba (para verificar antes del sorteo real)
         const TEST_PARTICIPANTS = [
             { name: "Superman", email: "charucmarlon25@gmail.com" },
             { name: "Iron Man", email: "charucmarlon25@gmail.com" }
         ];
 
-        // Lista oficial (12 amigos — actualiza los correos reales antes del sorteo oficial)
+        // Lista oficial completa (14 participantes)
         const REAL_PARTICIPANTS = [
-            { name: "Dulce",     email: "dulce@ejemplo.com" },
-            { name: "Belén",     email: "belen@ejemplo.com" },
-            { name: "Joakin",    email: "joakin@ejemplo.com" },
-            { name: "Max",       email: "max@ejemplo.com" },
-            { name: "Gaby",      email: "gaby@ejemplo.com" },
-            { name: "Darío",     email: "dario@ejemplo.com" },
-            { name: "Osmar",     email: "osmar@ejemplo.com" },
-            { name: "Vinicio",   email: "vinicio@ejemplo.com" },
-            { name: "Ritta",     email: "ritta@ejemplo.com" },
-            { name: "Ana",       email: "ana@ejemplo.com" },
-            { name: "Jonnathan", email: "jonnathan@ejemplo.com" },
-            { name: "Marlon",    email: "charucmarlon25@gmail.com" }
+            { name: "Dulce",    email: "dulcemariaxiacharuc@gmail.com" },
+            { name: "Belén",    email: "dchiroymatzir@gmail.com" },
+            { name: "Joakin",   email: "Joaquinvela2020bb@gmail.com" },
+            { name: "Max",      email: "maxo.0523.0412@gmail.com" },
+            { name: "Gaby",     email: "Joselingabrielacoc@gmail.com" },
+            { name: "Darío",    email: "cosumulangeldario@gmail.com" },
+            { name: "Osmar",    email: "Osmarjosuecosxia1@gmail.com" },
+            { name: "Vinicio",  email: "alejandro.teleyon03@gmail.com" },
+            { name: "Ritta",    email: "Rittaovando@gmail.com" },
+            { name: "Ana",      email: "Sianguadalupe394@gmail.com" },
+            { name: "Jonathan", email: "Jonathanxia316@gmail.com" },
+            { name: "Jakeline", email: "jaquelinematzir66@gmail.com" },
+            { name: "Emanuel",  email: "emanuelxia3@gmail.com" },
+            { name: "Marlon",   email: "charucmarlon25@gmail.com" }
         ];
 
-        let currentMode = "test";
+        const EMANUEL_CIRCLE = ["Joakin", "Darío", "Max", "Dulce", "Jonathan"];
+
+        let currentMode = "real";
         let activeList = [];
         let precomputedPairs = {};
         let remainingReceivers = [];
@@ -334,6 +337,8 @@
             if ((giver === "Ritta" && receiver === "Vinicio") || (giver === "Vinicio" && receiver === "Ritta")) return false;
             if (giver === "Darío" && receiver !== "Dulce") return false;
             if (receiver === "Dulce" && giver !== "Darío") return false;
+            if (giver === "Emanuel" && !EMANUEL_CIRCLE.includes(receiver)) return false;
+            if (receiver === "Emanuel" && !EMANUEL_CIRCLE.includes(giver)) return false;
             return true;
         }
 
@@ -345,21 +350,26 @@
                 };
             }
 
-            for (let attempt = 0; attempt < 5000; attempt++) {
+            for (let attempt = 0; attempt < 10000; attempt++) {
                 const givers = [...list].sort(() => Math.random() - 0.5);
                 const receivers = [...list].map(p => p.name);
                 const mapReceiverToGiver = {};
                 let ok = true;
 
+                // Fijar primero Darío -> Dulce
                 const dario = givers.find(g => g.name === "Darío");
                 if (dario && receivers.includes("Dulce")) {
                     mapReceiverToGiver["Dulce"] = dario;
                 }
 
-                const pendingGivers = givers.filter(g => g.name !== "Darío");
+                // Priorizar a Emanuel para garantizar emparejamiento válido rápido
+                const emanuel = givers.find(g => g.name === "Emanuel");
+                const others = givers.filter(g => g.name !== "Darío" && g.name !== "Emanuel");
+                const orderedGivers = emanuel ? [emanuel, ...others] : others;
+
                 let availableReceivers = receivers.filter(r => !mapReceiverToGiver[r]);
 
-                for (let g of pendingGivers) {
+                for (let g of orderedGivers) {
                     const choices = availableReceivers.filter(r => isAllowedPair(g.name, r));
                     if (choices.length === 0) {
                         ok = false;
@@ -372,7 +382,7 @@
 
                 if (ok) return mapReceiverToGiver;
             }
-            alert("No se pudo generar combinación válida.");
+            alert("No se pudo generar combinación válida. Recarga la página.");
             return {};
         }
 
@@ -432,8 +442,8 @@
                 ctx.rotate(angle + arc / 2);
                 ctx.textAlign = "right";
                 ctx.fillStyle = "#ffffff";
-                ctx.font = "bold 17px Segoe UI";
-                ctx.fillText(names[i], radius - 22, 6);
+                ctx.font = num > 10 ? "bold 14px Segoe UI" : "bold 17px Segoe UI";
+                ctx.fillText(names[i], radius - 20, 5);
                 ctx.restore();
             }
 
@@ -495,7 +505,7 @@
                     <div style="font-size: 13px; font-weight: bold; color: #1e8449; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 6px;">
                         🎅 TU AMIGO SECRETO ES:
                     </div>
-                    <div style="font-size: 44px; font-weight: 900; color: #c0392b; text-transform: uppercase; letter-spacing: 2px; text-shadow: 1px 2px 0px #f1c40f; margin: 4px 0;">
+                    <div style="font-size: 40px; font-weight: 900; color: #c0392b; text-transform: uppercase; letter-spacing: 2px; text-shadow: 1px 2px 0px #f1c40f; margin: 4px 0;">
                         ${receiverName}
                     </div>
                 </div>
@@ -570,7 +580,7 @@
             updateUI();
         }
 
-        setMode("test");
+        setMode("real");
     </script>
 </body>
 </html>
