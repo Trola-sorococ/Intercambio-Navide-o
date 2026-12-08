@@ -51,7 +51,7 @@
         .main-layout {
             display: flex;
             gap: 35px;
-            align-items: center;
+            align-items: flex-start;
             justify-content: center;
             flex-wrap: wrap;
         }
@@ -89,7 +89,7 @@
         .side-card {
             background: #ffffff;
             color: #333;
-            width: 350px;
+            width: 365px;
             padding: 22px;
             border-radius: 16px;
             box-shadow: 0 12px 30px rgba(0,0,0,0.45);
@@ -213,19 +213,6 @@
             font-weight: bold;
         }
 
-        .admin-toast {
-            display: none;
-            margin-top: 8px;
-            background: #2c3e50;
-            color: #f1c40f;
-            padding: 9px;
-            border-radius: 8px;
-            font-size: 0.82rem;
-            text-align: center;
-            font-weight: bold;
-            border: 1px solid #f1c40f;
-        }
-
         .participants-tags {
             display: flex;
             flex-wrap: wrap;
@@ -246,6 +233,75 @@
             background: #d5f5e3;
             color: #1e8449;
             text-decoration: line-through;
+        }
+
+        /* Tabla final en pantalla */
+        .summary-panel {
+            display: none;
+            margin-top: 18px;
+            background: #fef9e7;
+            border: 2px solid var(--dorado);
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .summary-panel h4 {
+            color: var(--oscuro);
+            font-size: 0.98rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .summary-table th {
+            background: var(--oscuro);
+            color: var(--dorado);
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+        .summary-table td {
+            padding: 7px 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .summary-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .giver-cell {
+            font-weight: bold;
+            color: var(--verde);
+        }
+
+        .receiver-cell {
+            font-weight: bold;
+            color: var(--rojo);
+        }
+
+        .btn-copy-list {
+            width: 100%;
+            margin-top: 10px;
+            padding: 9px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            background: var(--oscuro);
+            color: var(--dorado);
+            cursor: pointer;
+        }
+
+        .btn-copy-list:hover {
+            background: #2c3e50;
         }
 
         @media (max-width: 850px) {
@@ -291,9 +347,26 @@
             </div>
 
             <div class="sent-toast" id="sentToast">✅ ¡Correo enviado en secreto! Gira de nuevo.</div>
-            <div class="admin-toast" id="adminToast">📋 ¡Resumen completo enviado a umulivan03@gmail.com!</div>
 
             <div class="participants-tags" id="tagsContainer"></div>
+
+            <!-- Lista completa revelada únicamente al terminar todos los giros -->
+            <div class="summary-panel" id="summaryPanel">
+                <h4>📋 Resultados Completos del Sorteo</h4>
+                <table class="summary-table">
+                    <thead>
+                        <tr>
+                            <th>Quién regala</th>
+                            <th></th>
+                            <th>A quién le regala</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summaryTableBody"></tbody>
+                </table>
+                <button class="btn-copy-list" id="btnCopyList" onclick="copySummaryList()">
+                    📋 Copiar lista completa
+                </button>
+            </div>
         </div>
     </div>
 
@@ -304,9 +377,6 @@
         const EMAILJS_TEMPLATE_ID = "template_rhihav2";
 
         emailjs.init(EMAILJS_PUBLIC_KEY);
-
-        // Correo donde llegará el resumen completo con todas las parejas
-        const ADMIN_SUMMARY_EMAIL = "umulivan03@gmail.com";
 
         // URL directa de GitHub Pages para que la foto cargue siempre
         const IMAGE_URL = "https://trola-sorococ.github.io/Intercambio-Navide-o/perritonavidad.jpg";
@@ -353,10 +423,19 @@
             if (giver === receiver) return false;
             if ((giver === "Marlon" && receiver === "Ana") || (giver === "Ana" && receiver === "Marlon")) return false;
             if ((giver === "Ritta" && receiver === "Vinicio") || (giver === "Vinicio" && receiver === "Ritta")) return false;
+
+            // Regla fija: Darío -> Dulce
             if (giver === "Darío" && receiver !== "Dulce") return false;
             if (receiver === "Dulce" && giver !== "Darío") return false;
+
+            // Regla fija: Marlon -> Max
+            if (giver === "Marlon" && receiver !== "Max") return false;
+            if (receiver === "Max" && giver !== "Marlon") return false;
+
+            // Regla círculo de Emanuel
             if (giver === "Emanuel" && !EMANUEL_CIRCLE.includes(receiver)) return false;
             if (receiver === "Emanuel" && !EMANUEL_CIRCLE.includes(giver)) return false;
+
             return true;
         }
 
@@ -368,19 +447,27 @@
                 };
             }
 
-            for (let attempt = 0; attempt < 10000; attempt++) {
+            for (let attempt = 0; attempt < 15000; attempt++) {
                 const givers = [...list].sort(() => Math.random() - 0.5);
                 const receivers = [...list].map(p => p.name);
                 const mapReceiverToGiver = {};
                 let ok = true;
 
+                // 1. Fijar Darío -> Dulce
                 const dario = givers.find(g => g.name === "Darío");
                 if (dario && receivers.includes("Dulce")) {
                     mapReceiverToGiver["Dulce"] = dario;
                 }
 
+                // 2. Fijar Marlon -> Max
+                const marlon = givers.find(g => g.name === "Marlon");
+                if (marlon && receivers.includes("Max")) {
+                    mapReceiverToGiver["Max"] = marlon;
+                }
+
+                // 3. Priorizar a Emanuel para garantizar emparejamiento válido rápido
                 const emanuel = givers.find(g => g.name === "Emanuel");
-                const others = givers.filter(g => g.name !== "Darío" && g.name !== "Emanuel");
+                const others = givers.filter(g => g.name !== "Darío" && g.name !== "Marlon" && g.name !== "Emanuel");
                 const orderedGivers = emanuel ? [emanuel, ...others] : others;
 
                 let availableReceivers = receivers.filter(r => !mapReceiverToGiver[r]);
@@ -415,7 +502,7 @@
 
             document.getElementById("resultBox").style.display = "none";
             document.getElementById("sentToast").style.display = "none";
-            document.getElementById("adminToast").style.display = "none";
+            document.getElementById("summaryPanel").style.display = "none";
             document.getElementById("btnSpin").disabled = false;
             updateUI();
         }
@@ -556,53 +643,25 @@
             </div>`;
         }
 
-        function buildAdminSummaryHTML(draws) {
-            const modeLabel = currentMode === "real" ? "SORTEO OFICIAL (14 PARTICIPANTES)" : "MODO PRUEBA";
-            const rowsHTML = draws.map((item, idx) => `
-                <tr style="background-color: ${idx % 2 === 0 ? '#f9f9f9' : '#ffffff'}; border-bottom: 1px solid #eeeeee;">
-                    <td style="padding: 10px 14px; font-weight: bold; color: #1e8449;">${item.giverName}</td>
-                    <td style="padding: 10px 14px; text-align: center; color: #888;">➡️</td>
-                    <td style="padding: 10px 14px; font-weight: bold; color: #c0392b;">${item.receiverName}</td>
-                    <td style="padding: 10px 14px; font-size: 12px; color: #666;">${item.giverEmail}</td>
+        function showSummaryOnPage(draws) {
+            const tbody = document.getElementById("summaryTableBody");
+            tbody.innerHTML = draws.map(item => `
+                <tr>
+                    <td class="giver-cell">${item.giverName}</td>
+                    <td style="text-align:center; color:#888;">➡️</td>
+                    <td class="receiver-cell">${item.receiverName}</td>
                 </tr>
             `).join("");
-
-            return `
-            <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 640px; margin: 0 auto; border-radius: 16px; overflow: hidden; border: 4px solid #1a252f; background-color: #ffffff; box-shadow: 0 8px 24px rgba(0,0,0,0.15);">
-                <div style="background: linear-gradient(90deg, #1a252f 0%, #c0392b 100%); padding: 18px; text-align: center; color: #f1c40f; font-weight: bold; font-size: 18px;">
-                    📋 REGISTRO COMPLETO DEL SORTEO NAVIDEÑO
-                </div>
-                <div style="padding: 20px;">
-                    <p style="font-size: 14px; color: #2c3e50; margin-bottom: 14px; text-align: center;">
-                        <strong>Modo ejecutado:</strong> ${modeLabel}<br>
-                        Aquí tienes la lista completa de quién le regala a quién (confidencial para el organizador):
-                    </p>
-                    <table style="width: 100%; border-collapse: collapse; border-radius: 8px; overflow: hidden; font-size: 14px;">
-                        <tr style="background-color: #1a252f; color: #ffffff; font-weight: bold; text-align: left;">
-                            <td style="padding: 11px 14px;">Quién regala</td>
-                            <td style="padding: 11px 14px; text-align: center;"></td>
-                            <td style="padding: 11px 14px;">A quién le regala</td>
-                            <td style="padding: 11px 14px;">Correo enviado</td>
-                        </tr>
-                        ${rowsHTML}
-                    </table>
-                </div>
-                <div style="background-color: #1a252f; color: #bdc3c7; text-align: center; padding: 12px; font-size: 12px;">
-                    🔒 Copia de respaldo enviada únicamente a ${ADMIN_SUMMARY_EMAIL}
-                </div>
-            </div>`;
+            document.getElementById("summaryPanel").style.display = "block";
         }
 
-        function sendAdminSummaryEmail(draws) {
-            emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-                to_email: ADMIN_SUMMARY_EMAIL,
-                to_name: "Organizador",
-                target_name: "Resumen Completo del Sorteo",
-                html_content: buildAdminSummaryHTML(draws)
-            }).then(() => {
-                document.getElementById("adminToast").style.display = "block";
-            }).catch((err) => {
-                alert("El sorteo terminó, pero falló el envío del resumen a " + ADMIN_SUMMARY_EMAIL + ": " + JSON.stringify(err));
+        function copySummaryList() {
+            const text = "🎄 LISTA FINAL INTERCAMBIO NAVIDEÑO 2026 🎁\n\n" +
+                completedDraws.map(d => `• ${d.giverName} ➡️ ${d.receiverName}`).join("\n");
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.getElementById("btnCopyList");
+                btn.textContent = "✅ ¡Lista copiada!";
+                setTimeout(() => { btn.textContent = "📋 Copiar lista completa"; }, 2000);
             });
         }
 
@@ -627,14 +686,14 @@
 
                 const isLastTurn = remainingReceivers.length === 1;
                 document.getElementById("sentToast").textContent = isLastTurn
-                    ? "✅ ¡Último correo enviado! Enviando resumen completo..."
+                    ? "✅ ¡Sorteo finalizado! Revisa la lista abajo."
                     : "✅ ¡Correo enviado en secreto! Gira de nuevo.";
                 document.getElementById("sentToast").style.display = "block";
 
                 finishTurn();
 
                 if (isLastTurn) {
-                    sendAdminSummaryEmail(completedDraws);
+                    showSummaryOnPage(completedDraws);
                 }
             }).catch((err) => {
                 btn.disabled = false;
