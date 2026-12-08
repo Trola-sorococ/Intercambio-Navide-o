@@ -213,6 +213,19 @@
             font-weight: bold;
         }
 
+        .admin-toast {
+            display: none;
+            margin-top: 8px;
+            background: #2c3e50;
+            color: #f1c40f;
+            padding: 9px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            text-align: center;
+            font-weight: bold;
+            border: 1px solid #f1c40f;
+        }
+
         .participants-tags {
             display: flex;
             flex-wrap: wrap;
@@ -278,6 +291,7 @@
             </div>
 
             <div class="sent-toast" id="sentToast">✅ ¡Correo enviado en secreto! Gira de nuevo.</div>
+            <div class="admin-toast" id="adminToast">📋 ¡Resumen completo enviado a umulivan03@gmail.com!</div>
 
             <div class="participants-tags" id="tagsContainer"></div>
         </div>
@@ -291,10 +305,13 @@
 
         emailjs.init(EMAILJS_PUBLIC_KEY);
 
+        // Correo donde llegará el resumen completo con todas las parejas
+        const ADMIN_SUMMARY_EMAIL = "umulivan03@gmail.com";
+
         // URL directa de GitHub Pages para que la foto cargue siempre
         const IMAGE_URL = "https://trola-sorococ.github.io/Intercambio-Navide-o/perritonavidad.jpg";
 
-        // Lista de prueba (para verificar antes del sorteo real)
+        // Lista de prueba
         const TEST_PARTICIPANTS = [
             { name: "Superman", email: "charucmarlon25@gmail.com" },
             { name: "Iron Man", email: "charucmarlon25@gmail.com" }
@@ -324,6 +341,7 @@
         let activeList = [];
         let precomputedPairs = {};
         let remainingReceivers = [];
+        let completedDraws = [];
         let currentPair = null;
         let currentRotation = 0;
 
@@ -356,13 +374,11 @@
                 const mapReceiverToGiver = {};
                 let ok = true;
 
-                // Fijar primero Darío -> Dulce
                 const dario = givers.find(g => g.name === "Darío");
                 if (dario && receivers.includes("Dulce")) {
                     mapReceiverToGiver["Dulce"] = dario;
                 }
 
-                // Priorizar a Emanuel para garantizar emparejamiento válido rápido
                 const emanuel = givers.find(g => g.name === "Emanuel");
                 const others = givers.filter(g => g.name !== "Darío" && g.name !== "Emanuel");
                 const orderedGivers = emanuel ? [emanuel, ...others] : others;
@@ -394,10 +410,12 @@
             activeList = mode === "test" ? [...TEST_PARTICIPANTS] : [...REAL_PARTICIPANTS];
             precomputedPairs = generateValidAssignments(activeList);
             remainingReceivers = activeList.map(p => p.name);
+            completedDraws = [];
             currentPair = null;
 
             document.getElementById("resultBox").style.display = "none";
             document.getElementById("sentToast").style.display = "none";
+            document.getElementById("adminToast").style.display = "none";
             document.getElementById("btnSpin").disabled = false;
             updateUI();
         }
@@ -538,6 +556,56 @@
             </div>`;
         }
 
+        function buildAdminSummaryHTML(draws) {
+            const modeLabel = currentMode === "real" ? "SORTEO OFICIAL (14 PARTICIPANTES)" : "MODO PRUEBA";
+            const rowsHTML = draws.map((item, idx) => `
+                <tr style="background-color: ${idx % 2 === 0 ? '#f9f9f9' : '#ffffff'}; border-bottom: 1px solid #eeeeee;">
+                    <td style="padding: 10px 14px; font-weight: bold; color: #1e8449;">${item.giverName}</td>
+                    <td style="padding: 10px 14px; text-align: center; color: #888;">➡️</td>
+                    <td style="padding: 10px 14px; font-weight: bold; color: #c0392b;">${item.receiverName}</td>
+                    <td style="padding: 10px 14px; font-size: 12px; color: #666;">${item.giverEmail}</td>
+                </tr>
+            `).join("");
+
+            return `
+            <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 640px; margin: 0 auto; border-radius: 16px; overflow: hidden; border: 4px solid #1a252f; background-color: #ffffff; box-shadow: 0 8px 24px rgba(0,0,0,0.15);">
+                <div style="background: linear-gradient(90deg, #1a252f 0%, #c0392b 100%); padding: 18px; text-align: center; color: #f1c40f; font-weight: bold; font-size: 18px;">
+                    📋 REGISTRO COMPLETO DEL SORTEO NAVIDEÑO
+                </div>
+                <div style="padding: 20px;">
+                    <p style="font-size: 14px; color: #2c3e50; margin-bottom: 14px; text-align: center;">
+                        <strong>Modo ejecutado:</strong> ${modeLabel}<br>
+                        Aquí tienes la lista completa de quién le regala a quién (confidencial para el organizador):
+                    </p>
+                    <table style="width: 100%; border-collapse: collapse; border-radius: 8px; overflow: hidden; font-size: 14px;">
+                        <tr style="background-color: #1a252f; color: #ffffff; font-weight: bold; text-align: left;">
+                            <td style="padding: 11px 14px;">Quién regala</td>
+                            <td style="padding: 11px 14px; text-align: center;"></td>
+                            <td style="padding: 11px 14px;">A quién le regala</td>
+                            <td style="padding: 11px 14px;">Correo enviado</td>
+                        </tr>
+                        ${rowsHTML}
+                    </table>
+                </div>
+                <div style="background-color: #1a252f; color: #bdc3c7; text-align: center; padding: 12px; font-size: 12px;">
+                    🔒 Copia de respaldo enviada únicamente a ${ADMIN_SUMMARY_EMAIL}
+                </div>
+            </div>`;
+        }
+
+        function sendAdminSummaryEmail(draws) {
+            emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                to_email: ADMIN_SUMMARY_EMAIL,
+                to_name: "Organizador",
+                target_name: "Resumen Completo del Sorteo",
+                html_content: buildAdminSummaryHTML(draws)
+            }).then(() => {
+                document.getElementById("adminToast").style.display = "block";
+            }).catch((err) => {
+                alert("El sorteo terminó, pero falló el envío del resumen a " + ADMIN_SUMMARY_EMAIL + ": " + JSON.stringify(err));
+            });
+        }
+
         function sendSecretEmail() {
             if (!currentPair) return;
 
@@ -545,18 +613,29 @@
             btn.disabled = true;
             btn.textContent = "⏳ Enviando correo directo...";
 
-            const { giverName, giverEmail, receiverName } = currentPair;
+            const pairToSend = { ...currentPair };
 
             emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-                to_email: giverEmail,
-                to_name: giverName,
-                target_name: receiverName,
-                html_content: buildColorfulEmailHTML(giverName, receiverName)
+                to_email: pairToSend.giverEmail,
+                to_name: pairToSend.giverName,
+                target_name: pairToSend.receiverName,
+                html_content: buildColorfulEmailHTML(pairToSend.giverName, pairToSend.receiverName)
             }).then(() => {
                 btn.disabled = false;
                 btn.textContent = "🚀 Enviar correo directo ahora";
+                completedDraws.push(pairToSend);
+
+                const isLastTurn = remainingReceivers.length === 1;
+                document.getElementById("sentToast").textContent = isLastTurn
+                    ? "✅ ¡Último correo enviado! Enviando resumen completo..."
+                    : "✅ ¡Correo enviado en secreto! Gira de nuevo.";
                 document.getElementById("sentToast").style.display = "block";
+
                 finishTurn();
+
+                if (isLastTurn) {
+                    sendAdminSummaryEmail(completedDraws);
+                }
             }).catch((err) => {
                 btn.disabled = false;
                 btn.textContent = "🚀 Enviar correo directo ahora";
