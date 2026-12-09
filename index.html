@@ -327,11 +327,11 @@
             <h3>🎅 Panel del Sorteo</h3>
 
             <div class="mode-switch">
-                <button id="btnModeReal" class="active" onclick="setMode('real')">🎁 Lista Oficial (14)</button>
+                <button id="btnModeReal" class="active" onclick="setMode('real')">🎁 Lista Oficial (15)</button>
                 <button id="btnModeTest" onclick="setMode('test')">🧪 Modo Prueba</button>
             </div>
 
-            <div class="progress-info" id="progressInfo">Faltan 14 de 14 por sortear</div>
+            <div class="progress-info" id="progressInfo">Faltan 15 de 15 por sortear</div>
 
             <button class="btn-spin" id="btnSpin" onclick="spinWheel()">🎡 Girar Ruleta</button>
 
@@ -387,7 +387,7 @@
             { name: "Iron Man", email: "charucmarlon25@gmail.com" }
         ];
 
-        // Lista oficial completa (14 participantes)
+        // Lista oficial completa (15 participantes)
         const REAL_PARTICIPANTS = [
             { name: "Dulce",    email: "dulcemariaxiacharuc@gmail.com" },
             { name: "Belén",    email: "dchiroymatzir@gmail.com" },
@@ -402,6 +402,7 @@
             { name: "Jonathan", email: "Jonathanxia316@gmail.com" },
             { name: "Jakeline", email: "jaquelinematzir66@gmail.com" },
             { name: "Emanuel",  email: "emanuelxia3@gmail.com" },
+            { name: "Marvin",   email: "Umulxiamarvin@gmail.com" },
             { name: "Marlon",   email: "charucmarlon25@gmail.com" }
         ];
 
@@ -547,8 +548,8 @@
                 ctx.rotate(angle + arc / 2);
                 ctx.textAlign = "right";
                 ctx.fillStyle = "#ffffff";
-                ctx.font = num > 10 ? "bold 14px Segoe UI" : "bold 17px Segoe UI";
-                ctx.fillText(names[i], radius - 20, 5);
+                ctx.font = num > 10 ? "bold 13px Segoe UI" : "bold 17px Segoe UI";
+                ctx.fillText(names[i], radius - 18, 5);
                 ctx.restore();
             }
 
